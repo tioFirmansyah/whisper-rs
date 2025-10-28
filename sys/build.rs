@@ -172,6 +172,18 @@ fn main() {
         .very_verbose(true)
         .pic(true);
 
+    // ========== BEGIN PATCH FOR KOKORO ONNX RUNTIME ==========
+    // Force dynamic MSVC runtime to match ONNX Runtime (ort crate)
+    // This fixes LNK2038 runtime library mismatch errors
+    #[cfg(all(target_os = "windows", target_env = "msvc"))]
+    {
+        config.define("CMAKE_MSVC_RUNTIME_LIBRARY", "MultiThreadedDLL");
+        config.cflag("/MD");
+        config.cxxflag("/MD");
+        println!("cargo:warning=🔧 Using /MD (MultiThreadedDLL) runtime for Windows MSVC compatibility with ONNX Runtime");
+    }
+    // ========== END PATCH ==========
+
     if cfg!(target_os = "windows") {
         config.cxxflag("/utf-8");
         println!("cargo:rustc-link-lib=advapi32");
